@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Presidents Study Quiz</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#f4f6fb;
+    padding:30px;
+}
+
+h1{
+    text-align:center;
+}
+
+#controls{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+select, button{
+    padding:8px;
+    font-size:15px;
+    margin:5px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+
+td{
+    padding:8px;
+    border-bottom:1px solid #ddd;
+}
+
+input{
+    width:250px;
+    padding:6px;
+    font-size:15px;
+}
+
+.hint{
+    font-family:monospace;
+    letter-spacing:2px;
+    color:#555;
+}
+
+.correct{
+    background:#c8f7c5;
+}
+
+.wrong{
+    background:#ffd6d6;
+}
+
+</style>
+</head>
+<body>
+
+<h1>US Presidents Study Quiz 🇺🇸</h1>
+
+<div id="controls">
+
+<label>Difficulty:</label>
+<select id="difficulty">
+<option value="easy">Easy</option>
+<option value="medium">Medium</option>
+<option value="hard">Hard</option>
+</select>
+
+<br><br>
+
+<label>Select Sets (hold Ctrl/Cmd for multiple):</label><br>
+
+<select id="sets" multiple size="5">
+<option value="1">Set 1 (1–10)</option>
+<option value="2">Set 2 (11–20)</option>
+<option value="3">Set 3 (21–30)</option>
+<option value="4">Set 4 (31–40)</option>
+<option value="5">Set 5 (41–47)</option>
+</select>
+
+<br><br>
+
+<button onclick="startQuiz()">Start</button>
+<button onclick="checkAnswers()">Check Answers</button>
+
+</div>
+
+<table id="quizTable"></table>
+
+<script>
+
+const presidents = [
+"George Washington",
+"John Adams",
+"Thomas Jefferson",
+"James Madison",
+"James Monroe",
+"John Quincy Adams",
+"Andrew Jackson",
+"Martin Van Buren",
+"William Henry Harrison",
+"John Tyler",
+"James K. Polk",
+"Zachary Taylor",
+"Millard Fillmore",
+"Franklin Pierce",
+"James Buchanan",
+"Abraham Lincoln",
+"Andrew Johnson",
+"Ulysses S. Grant",
+"Rutherford B. Hayes",
+"James A. Garfield",
+"Chester A. Arthur",
+"Grover Cleveland",
+"Benjamin Harrison",
+"Grover Cleveland",
+"William McKinley",
+"Theodore Roosevelt",
+"William Howard Taft",
+"Woodrow Wilson",
+"Warren G. Harding",
+"Calvin Coolidge",
+"Herbert Hoover",
+"Franklin D. Roosevelt",
+"Harry S. Truman",
+"Dwight D. Eisenhower",
+"John F. Kennedy",
+"Lyndon B. Johnson",
+"Richard M. Nixon",
+"Gerald R. Ford",
+"Jimmy Carter",
+"Ronald Reagan",
+"George H. W. Bush",
+"Bill Clinton",
+"George W. Bush",
+"Barack Obama",
+"Donald Trump",
+"Joe Biden",
+"Donald Trump"
+]
+
+function maskName(name, difficulty){
+
+if(difficulty==="hard"){
+return "_ ".repeat(name.length)
+}
+
+let result=""
+
+for(let char of name){
+
+if(char===" " || char==="."){
+result+=char
+continue
+}
+
+if(difficulty==="easy"){
+result+=Math.random()<0.7?char:"_"
+}
+
+if(difficulty==="medium"){
+result+=Math.random()<0.4?char:"_"
+}
+
+}
+
+return result
+}
+
+function getSetRange(set){
+
+if(set==1) return [0,9]
+if(set==2) return [10,19]
+if(set==3) return [20,29]
+if(set==4) return [30,39]
+if(set==5) return [40,46]
+
+}
+
+let currentList=[]
+
+function startQuiz(){
+
+const difficulty=document.getElementById("difficulty").value
+const setSelect=document.getElementById("sets")
+const selected=[...setSelect.selectedOptions].map(o=>o.value)
+
+currentList=[]
+
+selected.forEach(set=>{
+let range=getSetRange(set)
+let slice=presidents.slice(range[0],range[1]+1)
+currentList=currentList.concat(slice)
+})
+
+let table=document.getElementById("quizTable")
+table.innerHTML=""
+
+let index=0
+
+selected.forEach(set=>{
+
+let range=getSetRange(set)
+
+for(let i=range[0];i<=range[1];i++){
+
+let row=document.createElement("tr")
+
+let num=document.createElement("td")
+num.textContent=(i+1)+"."
+
+let hint=document.createElement("td")
+hint.className="hint"
+hint.textContent=maskName(presidents[i],difficulty)
+
+let inputCell=document.createElement("td")
+let input=document.createElement("input")
+input.id="answer"+index
+input.placeholder="Type name"
+
+inputCell.appendChild(input)
+
+row.appendChild(num)
+row.appendChild(hint)
+row.appendChild(inputCell)
+
+table.appendChild(row)
+
+index++
+
+}
+
+})
+
+}
+
+function normalize(str){
+return str.toLowerCase().replace(/[^a-z]/g,"")
+}
+
+function checkAnswers(){
+
+for(let i=0;i<currentList.length;i++){
+
+let input=document.getElementById("answer"+i)
+
+if(normalize(input.value)===normalize(currentList[i])){
+input.classList.remove("wrong")
+input.classList.add("correct")
+}else{
+input.classList.remove("correct")
+input.classList.add("wrong")
+}
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
